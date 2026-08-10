@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 المضاعف المشترك الأصغر والعامل المشترك الأكبر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght=400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        body.en-mode { font-family: 'Inter', sans-serif; }
+        .correct { background-color: #dcfce7 !important; border-color: #16a34a !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #dc2626 !important; }
+        .timer-warning { color: #dc2626 !important; animation: pulse 1s infinite; }
+        @keyframes pulse { 50% { opacity: 0.7; } }
+        @media print { .no-print { display: none !important; } }
+        .success-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.875rem; }
+        .grade-excellent { background: #dcfce7; color: #166534; }
+        .grade-good { background: #fef3c7; color: #92400e; }
+        .grade-pass { background: #dbeafe; color: #1e40af; }
+        .grade-fail { background: #fee2e2; color: #991b1b; }
+        .lang-switch {
+            position: fixed; top: 16px; left: 16px; z-index: 100;
+            background: white; padding: 6px; border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: flex; gap: 4px;
+            border: 2px solid #16a34a;
+        }
+        [dir="ltr"] .lang-switch { left: auto; right: 16px; }
+        .lang-btn {
+            padding: 6px 14px; border-radius: 20px; cursor: pointer; font-weight: bold;
+            transition: all 0.3s; border: none; font-size: 0.875rem;
+            background: transparent; color: #6b7280;
+        }
+        .lang-btn.active { background: #16a34a; color: white; box-shadow: 0 2px 6px rgba(22,163,74,0.4); }
+        .lang-btn:hover:not(.active) { background: #f0fdf4; color: #16a34a; }
+        .shuffle-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        .svg-graph {
+            display: block;
+            margin: 12px auto;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .graph-container { text-align: center; margin: 10px 0; }
+        .math-display {
+            display: inline-block;
+            direction: ltr;
+            font-family: 'Times New Roman', 'Cambria Math', serif;
+            font-size: 1.2em;
+            padding: 2px 8px;
+            background: #f0fdf4;
+            border-radius: 6px;
+            margin: 2px;
+            color: #166534;
+            font-weight: 700;
+        }
+        .fun-emoji { font-size: 1.3em; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-emerald-50 text-gray-800 p-4 md:p-8 min-h-screen">
+
+    <div class="lang-switch no-print">
+        <button class="lang-btn active" onclick="setLanguage('ar')" id="btn-ar">عربي</button>
+        <button class="lang-btn" onclick="setLanguage('en')" id="btn-en">EN</button>
+    </div>
+
+    <div id="timer-container" class="max-w-4xl mx-auto mb-4 text-center no-print">
+        <div class="bg-white p-4 rounded-2xl shadow-md inline-block border-2 border-green-100">
+            <span class="text-gray-600 ml-2" data-ar="⏰ الوقت المتبقي:" data-en="⏰ Time Remaining:">⏰ الوقت المتبقي:</span>
+            <span id="timer" class="text-2xl font-bold text-green-600 font-mono">45:00</span>
+            <span class="shuffle-badge" data-ar="🎲 أسئلة عشوائية" data-en="🎲 Random Questions">🎲 أسئلة عشوائية</span>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto mb-6 flex flex-wrap gap-3 justify-center no-print">
+        <button onclick="toggleAnswers()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-xl font-medium transition shadow cursor-pointer" data-ar="👀 إظهار / إخفاء الإجابات" data-en="👀 Show / Hide Answers">👀 إظهار / إخفاء الإجابات</button>
+        <button onclick="window.print()" class="bg-gray-700 hover:bg-gray-900 text-white px-5 py-2 rounded-xl font-medium transition shadow cursor-pointer" data-ar="🖨️ طباعة" data-en="🖨️ Print">🖨️ طباعة</button>
+        <button onclick="reshuffleExam()" class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-5 py-2 rounded-xl font-medium transition shadow cursor-pointer" data-ar="🔄 أسئلة جديدة" data-en="🔄 New Questions">🔄 أسئلة جديدة</button>
+    </div>
+
+    <header class="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow-lg mb-8 border-4 border-green-400">
+        <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2" data-ar="🌟 المضاعف المشترك الأصغر والعامل المشترك الأكبر 🌟" data-en="🌟 LCM & GCF 🌟">🌟 المضاعف المشترك الأصغر والعامل المشترك الأكبر 🌟</h1>
+            <h2 class="text-lg text-green-600 font-semibold" data-ar="الصف الخامس الابتدائي" data-en="Grade 5">الصف الخامس الابتدائي</h2>
+            <p class="text-sm text-gray-600 mt-2" data-ar="أسئلة ممتعة عن: المضاعفات والعوامل، الأعداد الأولية، العامل المشترك الأكبر، والمضاعف المشترك الأصغر" data-en="Fun questions about: Multiples & Factors, Prime Numbers, GCF, and LCM">أسئلة ممتعة عن: المضاعفات والعوامل، الأعداد الأولية، العامل المشترك الأكبر، والمضاعف المشترك الأصغر</p>
+            <p class="text-xs text-orange-600 mt-2 font-semibold" data-ar="🎈 حظاً موفقاً يا بطل! أنت تستطيع! 💪" data-en="🎈 Good luck, champion! You can do it! 💪">🎈 حظاً موفقاً يا بطل! أنت تستطيع! 💪</p>
+        </div>
+        <div class="mt-4 flex flex-wrap justify-center gap-4 text-sm text-gray-600">
+            <span><span data-ar="📅 التاريخ:" data-en="📅 Date:">📅 التاريخ:</span> <input type="text" class="border-b-2 border-green-300 bg-transparent w-28 text-center"></span>
+            <span><span data-ar="😊 الاسم:" data-en="😊 Name:">😊 الاسم:</span> <input type="text" id="studentName" class="border-b-2 border-green-300 bg-transparent w-32 text-center" placeholder="اكتب اسمك"></span>
+            <span><span data-ar="🏫 الشعبة:" data-en="🏫 Class:">🏫 الشعبة:</span> <input type="text" id="studentClass" class="border-b-2 border-green-300 bg-transparent w-28 text-center" placeholder="الشعبة"></span>
+            <span><span data-ar="⏰ المدة: 45 دقيقة" data-en="⏰ Duration: 45 min">⏰ المدة: 45 دقيقة</span></span>
+            <span><span data-ar="📊 المجموع: 100 درجة" data-en="📊 Total: 100 pts">📊 المجموع: 100 درجة</span></span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto space-y-8" id="exam-content"></main>
+
+    <div class="text-center no-print pb-8 mt-8">
+        <button onclick="gradeExam()" class="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white text-lg px-10 py-4 rounded-2xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="🎯 صحح إجاباتي!" data-en="🎯 Grade My Answers!">🎯 صحح إجاباتي!</button>
+    </div>
+
+    <div id="results-panel" class="max-w-4xl mx-auto mt-8 bg-white p-8 rounded-2xl shadow-2xl border-4 border-green-400 hidden no-print">
+        <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center" data-ar="🏆 نتيجتك يا بطل! 🏆" data-en="🏆 Your Results, Champion! 🏆">🏆 نتيجتك يا بطل! 🏆</h2>
+        <div class="grid md:grid-cols-3 gap-4 mb-6">
+            <div class="bg-blue-50 p-4 rounded-xl text-center"><p data-ar="😊 الاسم" data-en="😊 Name">😊 الاسم</p><p id="res-name" class="font-bold text-xl text-green-700">-</p></div>
+            <div class="bg-purple-50 p-4 rounded-xl text-center"><p data-ar="📅 التاريخ" data-en="📅 Date">📅 التاريخ</p><p id="res-date" class="font-bold text-xl text-purple-700">-</p></div>
+            <div class="bg-green-50 p-4 rounded-xl text-center"><p data-ar="🌟 المجموع" data-en="🌟 Score">🌟 المجموع</p><p id="res-total" class="font-bold text-3xl text-green-600">0 / 100</p></div>
+        </div>
+        <div class="text-center mb-6">
+            <span id="success-badge" class="success-badge grade-excellent">-</span>
+            <p id="success-percent" class="text-4xl font-bold text-green-600 mt-2">100%</p>
+            <p class="text-sm text-gray-500" data-ar="نسبة النجاح" data-en="Success Rate">نسبة النجاح</p>
+        </div>
+        <div class="bg-gray-50 p-6 rounded-xl mb-6">
+            <h3 class="font-bold text-lg mb-4 text-gray-800" data-ar="📊 أدائك في كل قسم:" data-en="📊 Your Performance:">📊 أدائك في كل قسم:</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-700" data-ar="🎯 المضاعفات والعوامل" data-en="🎯 Multiples & Factors">🎯 المضاعفات والعوامل</span>
+                    <span id="sec1-score" class="font-bold text-green-600">0/4</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-700" data-ar="🌳 الأعداد الأولية والتحليل" data-en="🌳 Prime Numbers & Factorization">🌳 الأعداد الأولية والتحليل</span>
+                    <span id="sec2-score" class="font-bold text-green-600">0/4</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-700" data-ar="🤝 العامل المشترك الأكبر" data-en="🤝 Greatest Common Factor">🤝 العامل المشترك الأكبر</span>
+                    <span id="sec3-score" class="font-bold text-green-600">0/4</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-700" data-ar="🔄 المضاعف المشترك الأصغر" data-en="🔄 Least Common Multiple">🔄 المضاعف المشترك الأصغر</span>
+                    <span id="sec4-score" class="font-bold text-green-600">0/4</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-700" data-ar="💡 التطبيقات والمسائل" data-en="💡 Applications & Problems">💡 التطبيقات والمسائل</span>
+                    <span id="sec5-score" class="font-bold text-green-600">0/4</span>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mb-6">
+            <button id="sendEmailBtn" onclick="sendResultsToEmail()" class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-lg px-8 py-3 rounded-2xl font-bold shadow-xl transition transform hover:scale-105 cursor-pointer" data-ar="📧 أرسل النتيجة للمعلم" data-en="📧 Send Results to Teacher">📧 أرسل النتيجة للمعلم</button>
+            <p id="emailStatus" class="text-sm mt-2 text-center font-medium"></p>
+        </div>
+        <div class="flex gap-3 justify-center">
+            <button onclick="window.print()" class="bg-gray-700 text-white px-6 py-3 rounded-xl font-semibold" data-ar="🖨️ طباعة النتيجة" data-en="🖨️ Print Results">🖨️ طباعة النتيجة</button>
+        </div>
+    </div>
+
+    <footer class="max-w-4xl mx-auto mt-10 mb-8 text-center text-gray-500 text-sm no-print">
+        © <span data-ar="المضاعفات والعوامل" data-en="LCM & GCF">المضاعفات والعوامل</span> | Mr. Mohammed Hesham 🌟
+    </footer>
+
+<script>
+// ==================== EmailJS Settings ====================
+const PUBLIC_KEY = "Rb3Lq8tXaFmc5YHUH";
+const SERVICE_ID = "service_w15m64i";
+const TEMPLATE_ID = "template_5b0u2tq";
+const TARGET_EMAIL = "mohammedhesham872@gmail.com";
+
+emailjs.init(PUBLIC_KEY);
+
+// ==================== Fun SVG Visualizations for Kids ====================
+const svgGraphs = {
+    // Multiples - frog jumping on number line
+    multiples_frog: `<svg class="svg-graph" width="340" height="140" viewBox="0 0 340 140" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="130" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+        <text x="170" y="28" text-anchor="middle" font-size="14" fill="#166534" font-weight="bold">🐸 مضاعفات العدد 3 (الضفدع يقفز!) 🐸</text>
+        <!-- Number line -->
+        <line x1="20" y1="100" x2="320" y2="100" stroke="#16a34a" stroke-width="3"/>
+        <!-- Ticks and numbers -->
+        <g fill="#16a34a">
+            <circle cx="30" cy="100" r="4"/><circle cx="60" cy="100" r="4"/><circle cx="90" cy="100" r="8" fill="#f97316"/><circle cx="120" cy="100" r="4"/>
+            <circle cx="150" cy="100" r="4"/><circle cx="180" cy="100" r="8" fill="#f97316"/><circle cx="210" cy="100" r="4"/><circle cx="240" cy="100" r="4"/>
+            <circle cx="270" cy="100" r="8" fill="#f97316"/><circle cx="300" cy="100" r="4"/>
+        </g>
+        <g font-size="11" fill="#374151" text-anchor="middle">
+            <text x="30" y="120">0</text><text x="60" y="120">1</text><text x="90" y="120" font-weight="bold" fill="#f97316">3</text>
+            <text x="120" y="120">4</text><text x="150" y="120">5</text><text x="180" y="120" font-weight="bold" fill="#f97316">6</text>
+            <text x="210" y="120">7</text><text x="240" y="120">8</text><text x="270" y="120" font-weight="bold" fill="#f97316">9</text>
+            <text x="300" y="120">10</text>
+        </g>
+        <!-- Frog -->
+        <text x="90" y="75" font-size="22">🐸</text>
+        <text x="170" y="50" font-size="13" fill="#166534" font-weight="bold">المضاعفات: 3، 6، 9، 12، 15...</text>
+    </svg>`,
+
+    // Factors - factor pairs in boxes
+    factors_box: `<svg class="svg-graph" width="340" height="160" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="150" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+        <text x="170" y="28" text-anchor="middle" font-size="14" fill="#92400e" font-weight="bold">🎁 عوامل العدد 12 (الأعداد التي تقسمه) 🎁</text>
+        <!-- Factor pairs -->
+        <g>
+            <rect x="30" y="45" width="60" height="35" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <text x="60" y="67" text-anchor="middle" font-size="14" fill="#92400e" font-weight="bold">1 × 12</text>
+            <rect x="105" y="45" width="60" height="35" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <text x="135" y="67" text-anchor="middle" font-size="14" fill="#92400e" font-weight="bold">2 × 6</text>
+            <rect x="180" y="45" width="60" height="35" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <text x="210" y="67" text-anchor="middle" font-size="14" fill="#92400e" font-weight="bold">3 × 4</text>
+        </g>
+        <rect x="30" y="95" width="270" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="165" y="120" text-anchor="middle" font-size="13" fill="#166534" font-weight="bold">✨ العوامل هي: 1، 2، 3، 4، 6، 12 ✨</text>
+    </svg>`,
+
+    // Factor tree for 12
+    factor_tree: `<svg class="svg-graph" width="340" height="200" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="190" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+        <text x="170" y="26" text-anchor="middle" font-size="14" fill="#166534" font-weight="bold">🌳 شجرة العوامل للعدد 12 🌳</text>
+        <!-- Top: 12 -->
+        <circle cx="170" cy="55" r="22" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+        <text x="170" y="61" text-anchor="middle" font-size="16" fill="#78350f" font-weight="bold">12</text>
+        <!-- Lines to 2 and 6 -->
+        <line x1="150" y1="72" x2="105" y2="105" stroke="#16a34a" stroke-width="2"/>
+        <line x1="190" y1="72" x2="235" y2="105" stroke="#16a34a" stroke-width="2"/>
+        <!-- 2 (prime) -->
+        <circle cx="100" cy="120" r="20" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+        <text x="100" y="126" text-anchor="middle" font-size="15" fill="#166534" font-weight="bold">2</text>
+        <!-- 6 -->
+        <circle cx="240" cy="120" r="20" fill="#fbbf24" stroke="#d97706" stroke-width="2"/>
+        <text x="240" y="126" text-anchor="middle" font-size="15" fill="#78350f" font-weight="bold">6</text>
+        <!-- Lines from 6 to 2 and 3 -->
+        <line x1="225" y1="135" x2="200" y2="160" stroke="#16a34a" stroke-width="2"/>
+        <line x1="255" y1="135" x2="280" y2="160" stroke="#16a34a" stroke-width="2"/>
+        <!-- 2 and 3 (primes) -->
+        <circle cx="195" cy="170" r="16" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+        <text x="195" y="175" text-anchor="middle" font-size="13" fill="#166534" font-weight="bold">2</text>
+        <circle cx="285" cy="170" r="16" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+        <text x="285" y="175" text-anchor="middle" font-size="13" fill="#166534" font-weight="bold">3</text>
+        <text x="60" y="180" font-size="12" fill="#166534" font-weight="bold">12 = 2×2×3</text>
+    </svg>`,
+
+    // Prime numbers display
+    prime_display: `<svg class="svg-graph" width="340" height="150" viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="140" rx="12" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/>
+        <text x="170" y="28" text-anchor="middle" font-size="14" fill="#9d174d" font-weight="bold">⭐ الأعداد الأولية (لا تقبل القسمة إلا على 1 وعلى نفسها) ⭐</text>
+        <g>
+            <circle cx="45" cy="70" r="18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+            <text x="45" y="76" text-anchor="middle" font-size="14" fill="#9d174d" font-weight="bold">2</text>
+            <circle cx="90" cy="70" r="18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+            <text x="90" y="76" text-anchor="middle" font-size="14" fill="#9d174d" font-weight="bold">3</text>
+            <circle cx="135" cy="70" r="18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+            <text x="135" y="76" text-anchor="middle" font-size="14" fill="#9d174d" font-weight="bold">5</text>
+            <circle cx="180" cy="70" r="18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+            <text x="180" y="76" text-anchor="middle" font-size="14" fill="#9d174d" font-weight="bold">7</text>
+            <circle cx="225" cy="70" r="18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+            <text x="225" y="76" text-anchor="middle" font-size="14" fill="#9d174d" font-weight="bold">11</text>
+            <circle cx="270" cy="70" r="18" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/>
+            <text x="270" y="76" text-anchor="middle" font-size="14" fill="#9d174d" font-weight="bold">13</text>
+        </g>
+        <text x="170" y="115" text-anchor="middle" font-size="12" fill="#9d174d" font-weight="bold">🌟 العدد 2 هو العدد الأولي الزوجي الوحيد! 🌟</text>
+        <text x="170" y="135" text-anchor="middle" font-size="11" fill="#6b7280">العدد 1 ليس أولياً، والأعداد 4، 6، 8، 9 ليست أولية</text>
+    </svg>`,
+
+    // GCF Venn diagram
+    gcf_venn: `<svg class="svg-graph" width="340" height="200" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="190" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="170" y="26" text-anchor="middle" font-size="13" fill="#1e40af" font-weight="bold">🤝 العامل المشترك الأكبر للعددين 8 و 12 🤝</text>
+        <!-- Left circle (factors of 8) -->
+        <circle cx="120" cy="105" r="55" fill="#bfdbfe" fill-opacity="0.5" stroke="#3b82f6" stroke-width="2"/>
+        <!-- Right circle (factors of 12) -->
+        <circle cx="220" cy="105" r="55" fill="#bbf7d0" fill-opacity="0.5" stroke="#22c55e" stroke-width="2"/>
+        <!-- Labels -->
+        <text x="95" y="60" font-size="11" fill="#1e40af" font-weight="bold">عوامل 8</text>
+        <text x="245" y="60" font-size="11" fill="#166534" font-weight="bold">عوامل 12</text>
+        <!-- Factors of 8 only -->
+        <text x="90" y="100" font-size="12" fill="#1e40af" font-weight="bold">8</text>
+        <!-- Common factors -->
+        <text x="165" y="95" font-size="12" fill="#7c3aed" font-weight="bold">1، 2</text>
+        <text x="165" y="115" font-size="13" fill="#dc2626" font-weight="bold">4</text>
+        <!-- Factors of 12 only -->
+        <text x="240" y="95" font-size="12" fill="#166534" font-weight="bold">3، 6</text>
+        <text x="245" y="115" font-size="12" fill="#166534" font-weight="bold">12</text>
+        <text x="170" y="185" text-anchor="middle" font-size="13" fill="#dc2626" font-weight="bold">⭐ العوامل المشتركة: 1، 2، 4 ⟹ الأكبر = 4 ⭐</text>
+    </svg>`,
+
+    // LCM multiples list
+    lcm_multiples: `<svg class="svg-graph" width="340" height="190" viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="180" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+        <text x="170" y="26" text-anchor="middle" font-size="13" fill="#92400e" font-weight="bold">🔄 المضاعف المشترك الأصغر للعددين 4 و 6 🔄</text>
+        <!-- Multiples of 4 -->
+        <text x="20" y="55" font-size="12" fill="#1e40af" font-weight="bold">مضاعفات 4:</text>
+        <g>
+            <rect x="110" y="40" width="30" height="24" rx="6" fill="#dbeafe"/><text x="125" y="57" text-anchor="middle" font-size="12" fill="#1e40af">4</text>
+            <rect x="145" y="40" width="30" height="24" rx="6" fill="#dbeafe"/><text x="160" y="57" text-anchor="middle" font-size="12" fill="#1e40af">8</text>
+            <rect x="180" y="40" width="32" height="24" rx="6" fill="#dc2626"/><text x="196" y="57" text-anchor="middle" font-size="12" fill="white" font-weight="bold">12</text>
+            <rect x="217" y="40" width="30" height="24" rx="6" fill="#dbeafe"/><text x="232" y="57" text-anchor="middle" font-size="12" fill="#1e40af">16</text>
+            <rect x="252" y="40" width="30" height="24" rx="6" fill="#dbeafe"/><text x="267" y="57" text-anchor="middle" font-size="12" fill="#1e40af">20</text>
+            <rect x="287" y="40" width="30" height="24" rx="6" fill="#dc2626"/><text x="302" y="57" text-anchor="middle" font-size="11" fill="white" font-weight="bold">24</text>
+        </g>
+        <!-- Multiples of 6 -->
+        <text x="20" y="100" font-size="12" fill="#166534" font-weight="bold">مضاعفات 6:</text>
+        <g>
+            <rect x="110" y="85" width="30" height="24" rx="6" fill="#dcfce7"/><text x="125" y="102" text-anchor="middle" font-size="12" fill="#166534">6</text>
+            <rect x="180" y="85" width="32" height="24" rx="6" fill="#dc2626"/><text x="196" y="102" text-anchor="middle" font-size="12" fill="white" font-weight="bold">12</text>
+            <rect x="217" y="85" width="30" height="24" rx="6" fill="#dcfce7"/><text x="232" y="102" text-anchor="middle" font-size="12" fill="#166534">18</text>
+            <rect x="287" y="85" width="30" height="24" rx="6" fill="#dc2626"/><text x="302" y="102" text-anchor="middle" font-size="11" fill="white" font-weight="bold">24</text>
+        </g>
+        <rect x="20" y="125" width="300" height="40" rx="8" fill="#fef9c3" stroke="#f59e0b" stroke-width="2"/>
+        <text x="170" y="143" text-anchor="middle" font-size="12" fill="#92400e" font-weight="bold">⭐ المضاعفات المشتركة: 12، 24...</text>
+        <text x="170" y="160" text-anchor="middle" font-size="13" fill="#dc2626" font-weight="bold">🌟 الأصغر هو 12 🌟</text>
+    </svg>`,
+
+    // GCF grouping word problem
+    gcf_grouping: `<svg class="svg-graph" width="340" height="180" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="170" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+        <text x="170" y="26" text-anchor="middle" font-size="13" fill="#166534" font-weight="bold">🍎 نوزع 12 تفاحة و 8 برتقالات في أطباق متساوية 🍊</text>
+        <!-- Plates -->
+        <g>
+            <ellipse cx="70" cy="90" rx="40" ry="25" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <text x="70" y="85" font-size="16">🍎🍎🍎</text>
+            <text x="70" y="102" font-size="14">🍊🍊</text>
+            <ellipse cx="170" cy="90" rx="40" ry="25" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <text x="170" y="85" font-size="16">🍎🍎🍎</text>
+            <text x="170" y="102" font-size="14">🍊🍊</text>
+            <ellipse cx="270" cy="90" rx="40" ry="25" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <text x="270" y="85" font-size="16">🍎🍎🍎</text>
+            <text x="270" y="102" font-size="14">🍊🍊</text>
+        </g>
+        <rect x="30" y="125" width="280" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+        <text x="170" y="143" text-anchor="middle" font-size="12" fill="#166534" font-weight="bold">أكبر عدد أطباق = ع.م.أ (12، 8) = 4</text>
+        <text x="170" y="160" text-anchor="middle" font-size="11" fill="#374151">كل طبق: 3 تفاحات + 2 برتقالة 🎉</text>
+    </svg>`,
+
+    // LCM repeating events
+    lcm_events: `<svg class="svg-graph" width="340" height="180" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="5" width="330" height="170" rx="12" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/>
+        <text x="170" y="26" text-anchor="middle" font-size="13" fill="#9d174d" font-weight="bold">🚌 حافلة تأتي كل 4 دقائق وقطار كل 6 دقائق 🚆</text>
+        <!-- Timeline -->
+        <line x1="20" y1="90" x2="320" y2="90" stroke="#9d174d" stroke-width="2"/>
+        <!-- Bus markers (every 4) -->
+        <g fill="#3b82f6">
+            <text x="40" y="75" font-size="14">🚌</text><text x="88" y="75" font-size="14">🚌</text>
+            <text x="136" y="75" font-size="14">🚌</text><text x="184" y="75" font-size="14">🚌</text>
+            <text x="232" y="75" font-size="14">🚌</text><text x="278" y="75" font-size="14">🚌</text>
+        </g>
+        <!-- Train markers (every 6) -->
+        <g>
+            <text x="58" y="115" font-size="14">🚆</text><text x="130" y="115" font-size="14">🚆</text>
+            <text x="202" y="115" font-size="14">🚆</text><text x="272" y="115" font-size="14">🚆</text>
+        </g>
+        <!-- Meeting point -->
+        <circle cx="160" cy="90" r="12" fill="none" stroke="#dc2626" stroke-width="3"/>
+        <text x="160" y="95" text-anchor="middle" font-size="11" fill="#dc2626" font-weight="bold">⭐</text>
+        <rect x="30" y="130" width="280" height="38" rx="8" fill="#fce7f3" stroke="#ec4899" stroke-width="2"/>
+        <text x="170" y="147" text-anchor="middle" font-size="12" fill="#9d174d" font-weight="bold">يلتقيان بعد م.م.أ (4، 6) = 12 دقيقة ⏰</text>
+        <text x="170" y="163" text-anchor="middle" font-size="11" fill="#374151">المرة الأولى معاً عند الدقيقة 12 🎊</text>
+    </svg>`
+};
+
+const originalExamData = {
+    sections: [
+        {
+            id: 'sec1',
+            title: { ar: '🎯 الجزء الأول: المضاعفات والعوامل', en: '🎯 Part 1: Multiples & Factors' },
+            questions: [
+                {
+                    q: { ar: 'ما هي المضاعفات الثلاثة الأولى للعدد <span class="math-display">4</span>؟ 🐰', en: 'What are the first three multiples of <span class="math-display">4</span>? 🐰' },
+                    svg: svgGraphs.multiples_frog,
+                    options: [
+                        { ar: '<span class="math-display">4، 8، 12</span>', en: '<span class="math-display">4, 8, 12</span>' },
+                        { ar: '<span class="math-display">1، 2، 4</span>', en: '<span class="math-display">1, 2, 4</span>' },
+                        { ar: '<span class="math-display">4، 6، 8</span>', en: '<span class="math-display">4, 6, 8</span>' },
+                        { ar: '<span class="math-display">3، 6، 9</span>', en: '<span class="math-display">3, 6, 9</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'المضاعفات هي ناتج ضرب العدد في 1، 2، 3... ⟹ 4×1=4، 4×2=8، 4×3=12 🎉', en: 'Multiples are the number times 1, 2, 3... ⟹ 4×1=4, 4×2=8, 4×3=12 🎉' }
+                },
+                {
+                    q: { ar: 'ما هي جميع عوامل العدد <span class="math-display">12</span>؟ 🎁', en: 'What are all the factors of <span class="math-display">12</span>? 🎁' },
+                    svg: svgGraphs.factors_box,
+                    options: [
+                        { ar: '<span class="math-display">1، 2، 3، 4، 6، 12</span>', en: '<span class="math-display">1, 2, 3, 4, 6, 12</span>' },
+                        { ar: '<span class="math-display">2، 4، 6</span>', en: '<span class="math-display">2, 4, 6</span>' },
+                        { ar: '<span class="math-display">12، 24، 36</span>', en: '<span class="math-display">12, 24, 36</span>' },
+                        { ar: '<span class="math-display">1، 3، 5</span>', en: '<span class="math-display">1, 3, 5</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'العوامل هي الأعداد التي تقسم 12 بدون باقٍ: 1×12، 2×6، 3×4 ⟹ 1، 2، 3، 4، 6، 12 ✨', en: 'Factors divide 12 with no remainder: 1×12, 2×6, 3×4 ⟹ 1, 2, 3, 4, 6, 12 ✨' }
+                },
+                {
+                    q: { ar: 'أي من هذه الأعداد هو مضاعف للعدد <span class="math-display">6</span>؟ 🐸', en: 'Which of these numbers is a multiple of <span class="math-display">6</span>? 🐸' },
+                    options: [
+                        { ar: '<span class="math-display">30</span>', en: '<span class="math-display">30</span>' },
+                        { ar: '<span class="math-display">25</span>', en: '<span class="math-display">25</span>' },
+                        { ar: '<span class="math-display">14</span>', en: '<span class="math-display">14</span>' },
+                        { ar: '<span class="math-display">40</span>', en: '<span class="math-display">40</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: '30 ÷ 6 = 5 بدون باقٍ، إذن 30 مضاعف للعدد 6 ✅ (مضاعفات 6: 6، 12، 18، 24، 30)', en: '30 ÷ 6 = 5 with no remainder, so 30 is a multiple of 6 ✅' }
+                },
+                {
+                    q: { ar: 'أي من هذه الأعداد هو عامل للعدد <span class="math-display">20</span>؟ 🎯', en: 'Which of these numbers is a factor of <span class="math-display">20</span>? 🎯' },
+                    options: [
+                        { ar: '<span class="math-display">5</span>', en: '<span class="math-display">5</span>' },
+                        { ar: '<span class="math-display">6</span>', en: '<span class="math-display">6</span>' },
+                        { ar: '<span class="math-display">8</span>', en: '<span class="math-display">8</span>' },
+                        { ar: '<span class="math-display">3</span>', en: '<span class="math-display">3</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: '20 ÷ 5 = 4 بدون باقٍ، إذن 5 عامل للعدد 20 ✅ (عوامل 20: 1، 2، 4، 5، 10، 20)', en: '20 ÷ 5 = 4 with no remainder, so 5 is a factor of 20 ✅' }
+                }
+            ]
+        },
+        {
+            id: 'sec2',
+            title: { ar: '🌳 الجزء الثاني: الأعداد الأولية والتحليل', en: '🌳 Part 2: Prime Numbers & Factorization' },
+            questions: [
+                {
+                    q: { ar: 'أي من هذه الأعداد هو عدد أولي؟ ⭐', en: 'Which of these numbers is prime? ⭐' },
+                    svg: svgGraphs.prime_display,
+                    options: [
+                        { ar: '<span class="math-display">7</span>', en: '<span class="math-display">7</span>' },
+                        { ar: '<span class="math-display">9</span>', en: '<span class="math-display">9</span>' },
+                        { ar: '<span class="math-display">6</span>', en: '<span class="math-display">6</span>' },
+                        { ar: '<span class="math-display">8</span>', en: '<span class="math-display">8</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'العدد 7 لا يقبل القسمة إلا على 1 وعلى 7، إذن هو عدد أولي ⭐ (أما 9=3×3، 6=2×3، 8=2×4)', en: '7 is only divisible by 1 and 7, so it is prime ⭐ (but 9=3×3, 6=2×3, 8=2×4)' }
+                },
+                {
+                    q: { ar: 'ما التحليل الأولي للعدد <span class="math-display">12</span>؟ 🌳', en: 'What is the prime factorization of <span class="math-display">12</span>? 🌳' },
+                    svg: svgGraphs.factor_tree,
+                    options: [
+                        { ar: '<span class="math-display">2 × 2 × 3</span>', en: '<span class="math-display">2 × 2 × 3</span>' },
+                        { ar: '<span class="math-display">2 × 6</span>', en: '<span class="math-display">2 × 6</span>' },
+                        { ar: '<span class="math-display">3 × 4</span>', en: '<span class="math-display">3 × 4</span>' },
+                        { ar: '<span class="math-display">2 × 3 × 3</span>', en: '<span class="math-display">2 × 3 × 3</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: '12 = 2 × 6 = 2 × 2 × 3، وجميعها أعداد أولية 🌳 (注意: 2×6 و 3×4 غير كاملة لأن 6 و 4 ليست أولية)', en: '12 = 2 × 6 = 2 × 2 × 3, all prime 🌳 (Note: 2×6 and 3×4 are incomplete since 6 and 4 are not prime)' }
+                },
+                {
+                    q: { ar: 'أي من هذه الأعداد ليس عدداً أولياً؟ 🚫', en: 'Which of these numbers is NOT prime? 🚫' },
+                    options: [
+                        { ar: '<span class="math-display">9</span>', en: '<span class="math-display">9</span>' },
+                        { ar: '<span class="math-display">5</span>', en: '<span class="math-display">5</span>' },
+                        { ar: '<span class="math-display">11</span>', en: '<span class="math-display">11</span>' },
+                        { ar: '<span class="math-display">2</span>', en: '<span class="math-display">2</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'العدد 9 = 3 × 3، إذن ليس أولياً لأنه يقبل القسمة على 3 🚫', en: '9 = 3 × 3, so it is not prime because it is divisible by 3 🚫' }
+                },
+                {
+                    q: { ar: 'ما التحليل الأولي للعدد <span class="math-display">18</span>؟ 🌲', en: 'What is the prime factorization of <span class="math-display">18</span>? 🌲' },
+                    options: [
+                        { ar: '<span class="math-display">2 × 3 × 3</span>', en: '<span class="math-display">2 × 3 × 3</span>' },
+                        { ar: '<span class="math-display">2 × 9</span>', en: '<span class="math-display">2 × 9</span>' },
+                        { ar: '<span class="math-display">3 × 6</span>', en: '<span class="math-display">3 × 6</span>' },
+                        { ar: '<span class="math-display">2 × 2 × 3</span>', en: '<span class="math-display">2 × 2 × 3</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: '18 = 2 × 9 = 2 × 3 × 3، وجميعها أعداد أولية 🌲', en: '18 = 2 × 9 = 2 × 3 × 3, all prime 🌲' }
+                }
+            ]
+        },
+        {
+            id: 'sec3',
+            title: { ar: '🤝 الجزء الثالث: العامل المشترك الأكبر (ع.م.أ)', en: '🤝 Part 3: Greatest Common Factor (GCF)' },
+            questions: [
+                {
+                    q: { ar: 'ما العامل المشترك الأكبر للعددين <span class="math-display">8</span> و <span class="math-display">12</span>؟ 🤝', en: 'What is the GCF of <span class="math-display">8</span> and <span class="math-display">12</span>? 🤝' },
+                    svg: svgGraphs.gcf_venn,
+                    options: [
+                        { ar: '<span class="math-display">4</span>', en: '<span class="math-display">4</span>' },
+                        { ar: '<span class="math-display">2</span>', en: '<span class="math-display">2</span>' },
+                        { ar: '<span class="math-display">8</span>', en: '<span class="math-display">8</span>' },
+                        { ar: '<span class="math-display">24</span>', en: '<span class="math-display">24</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'عوامل 8: 1، 2، 4، 8 | عوامل 12: 1، 2، 3، 4، 6، 12 | المشتركة: 1، 2، 4 ⟹ الأكبر = 4 ⭐', en: 'Factors of 8: 1,2,4,8 | Factors of 12: 1,2,3,4,6,12 | Common: 1,2,4 ⟹ GCF = 4 ⭐' }
+                },
+                {
+                    q: { ar: 'ما العامل المشترك الأكبر للعددين <span class="math-display">12</span> و <span class="math-display">18</span>؟ 🎯', en: 'What is the GCF of <span class="math-display">12</span> and <span class="math-display">18</span>? 🎯' },
+                    options: [
+                        { ar: '<span class="math-display">6</span>', en: '<span class="math-display">6</span>' },
+                        { ar: '<span class="math-display">3</span>', en: '<span class="math-display">3</span>' },
+                        { ar: '<span class="math-display">2</span>', en: '<span class="math-display">2</span>' },
+                        { ar: '<span class="math-display">36</span>', en: '<span class="math-display">36</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'عوامل 12: 1، 2، 3، 4، 6، 12 | عوامل 18: 1، 2، 3، 6، 9، 18 | المشتركة: 1، 2، 3، 6 ⟹ الأكبر = 6 ⭐', en: 'Factors of 12: 1,2,3,4,6,12 | Factors of 18: 1,2,3,6,9,18 | Common: 1,2,3,6 ⟹ GCF = 6 ⭐' }
+                },
+                {
+                    q: { ar: 'ما العامل المشترك الأكبر للعددين <span class="math-display">15</span> و <span class="math-display">20</span>؟ 🔍', en: 'What is the GCF of <span class="math-display">15</span> and <span class="math-display">20</span>? 🔍' },
+                    options: [
+                        { ar: '<span class="math-display">5</span>', en: '<span class="math-display">5</span>' },
+                        { ar: '<span class="math-display">3</span>', en: '<span class="math-display">3</span>' },
+                        { ar: '<span class="math-display">10</span>', en: '<span class="math-display">10</span>' },
+                        { ar: '<span class="math-display">15</span>', en: '<span class="math-display">15</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'عوامل 15: 1، 3، 5، 15 | عوامل 20: 1، 2، 4، 5، 10، 20 | المشتركة: 1، 5 ⟹ الأكبر = 5 ⭐', en: 'Factors of 15: 1,3,5,15 | Factors of 20: 1,2,4,5,10,20 | Common: 1,5 ⟹ GCF = 5 ⭐' }
+                },
+                {
+                    q: { ar: 'مع سارة 12 قلم رصاص و 8 أقلام حبر، تريد توزيعها في علب متساوية بأكبر عدد ممكن. كم علبة تحتاج؟ ✏️', en: 'Sara has 12 pencils and 8 pens. She wants to put them in equal boxes with the greatest number of boxes. How many boxes? ✏️' },
+                    svg: svgGraphs.gcf_grouping,
+                    options: [
+                        { ar: '<span class="math-display">4</span> علب', en: '<span class="math-display">4</span> boxes' },
+                        { ar: '<span class="math-display">2</span> علبة', en: '<span class="math-display">2</span> boxes' },
+                        { ar: '<span class="math-display">6</span> علب', en: '<span class="math-display">6</span> boxes' },
+                        { ar: '<span class="math-display">8</span> علب', en: '<span class="math-display">8</span> boxes' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'نستخدم ع.م.أ (12، 8) = 4 علب، في كل علبة 3 أقلام رصاص و 2 قلم حبر 🎉', en: 'We use GCF(12, 8) = 4 boxes, each with 3 pencils and 2 pens 🎉' }
+                }
+            ]
+        },
+        {
+            id: 'sec4',
+            title: { ar: '🔄 الجزء الرابع: المضاعف المشترك الأصغر (م.م.أ)', en: '🔄 Part 4: Least Common Multiple (LCM)' },
+            questions: [
+                {
+                    q: { ar: 'ما المضاعف المشترك الأصغر للعددين <span class="math-display">4</span> و <span class="math-display">6</span>؟ 🔄', en: 'What is the LCM of <span class="math-display">4</span> and <span class="math-display">6</span>? 🔄' },
+                    svg: svgGraphs.lcm_multiples,
+                    options: [
+                        { ar: '<span class="math-display">12</span>', en: '<span class="math-display">12</span>' },
+                        { ar: '<span class="math-display">24</span>', en: '<span class="math-display">24</span>' },
+                        { ar: '<span class="math-display">6</span>', en: '<span class="math-display">6</span>' },
+                        { ar: '<span class="math-display">2</span>', en: '<span class="math-display">2</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'مضاعفات 4: 4، 8، 12، 16... | مضاعفات 6: 6، 12، 18... | المشتركة: 12، 24... ⟹ الأصغر = 12 ⭐', en: 'Multiples of 4: 4,8,12,16... | Multiples of 6: 6,12,18... | Common: 12,24... ⟹ LCM = 12 ⭐' }
+                },
+                {
+                    q: { ar: 'ما المضاعف المشترك الأصغر للعددين <span class="math-display">3</span> و <span class="math-display">5</span>؟ 🎯', en: 'What is the LCM of <span class="math-display">3</span> and <span class="math-display">5</span>? 🎯' },
+                    options: [
+                        { ar: '<span class="math-display">15</span>', en: '<span class="math-display">15</span>' },
+                        { ar: '<span class="math-display">30</span>', en: '<span class="math-display">30</span>' },
+                        { ar: '<span class="math-display">8</span>', en: '<span class="math-display">8</span>' },
+                        { ar: '<span class="math-display">12</span>', en: '<span class="math-display">12</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'مضاعفات 3: 3، 6، 9، 12، 15... | مضاعفات 5: 5، 10، 15... ⟹ الأصغر = 15 ⭐ (3 و 5 أوليان، إذن م.م.أ = 3×5)', en: 'Multiples of 3: 3,6,9,12,15... | Multiples of 5: 5,10,15... ⟹ LCM = 15 ⭐ (3 and 5 are prime, so LCM = 3×5)' }
+                },
+                {
+                    q: { ar: 'ما المضاعف المشترك الأصغر للعددين <span class="math-display">6</span> و <span class="math-display">8</span>؟ 🔍', en: 'What is the LCM of <span class="math-display">6</span> and <span class="math-display">8</span>? 🔍' },
+                    options: [
+                        { ar: '<span class="math-display">24</span>', en: '<span class="math-display">24</span>' },
+                        { ar: '<span class="math-display">48</span>', en: '<span class="math-display">48</span>' },
+                        { ar: '<span class="math-display">12</span>', en: '<span class="math-display">12</span>' },
+                        { ar: '<span class="math-display">14</span>', en: '<span class="math-display">14</span>' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'مضاعفات 6: 6، 12، 18، 24... | مضاعفات 8: 8، 16، 24... ⟹ الأصغر = 24 ⭐', en: 'Multiples of 6: 6,12,18,24... | Multiples of 8: 8,16,24... ⟹ LCM = 24 ⭐' }
+                },
+                {
+                    q: { ar: 'حافلة تأتي كل 4 دقائق وقطار كل 6 دقائق، وصلا معاً الآن. بعد كم دقيقة سيلتقيان مرة أخرى؟ 🚌🚆', en: 'A bus comes every 4 minutes and a train every 6 minutes. They just arrived together. After how many minutes will they meet again? 🚌🚆' },
+                    svg: svgGraphs.lcm_events,
+                    options: [
+                        { ar: '<span class="math-display">12</span> دقيقة', en: '<span class="math-display">12</span> minutes' },
+                        { ar: '<span class="math-display">24</span> دقيقة', en: '<span class="math-display">24</span> minutes' },
+                        { ar: '<span class="math-display">10</span> دقائق', en: '<span class="math-display">10</span> minutes' },
+                        { ar: '<span class="math-display">8</span> دقائق', en: '<span class="math-display">8</span> minutes' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'نستخدم م.م.أ (4، 6) = 12، إذن سيلتقيان بعد 12 دقيقة ⏰🎊', en: 'We use LCM(4, 6) = 12, so they will meet again after 12 minutes ⏰🎊' }
+                }
+            ]
+        },
+        {
+            id: 'sec5',
+            title: { ar: '💡 الجزء الخامس: التطبيقات والمسائل الكلامية', en: '💡 Part 5: Applications & Word Problems' },
+            questions: [
+                {
+                    q: { ar: 'مع معلم 24 كتاباً و 36 دفتراً، يريد عمل مجموعات متساوية بأكبر عدد ممكن. كم مجموعة يستطيع عملها؟ 📚', en: 'A teacher has 24 books and 36 notebooks. He wants to make equal groups with the greatest number possible. How many groups can he make? 📚' },
+                    options: [
+                        { ar: '<span class="math-display">12</span> مجموعة', en: '<span class="math-display">12</span> groups' },
+                        { ar: '<span class="math-display">6</span> مجموعات', en: '<span class="math-display">6</span> groups' },
+                        { ar: '<span class="math-display">8</span> مجموعات', en: '<span class="math-display">8</span> groups' },
+                        { ar: '<span class="math-display">24</span> مجموعة', en: '<span class="math-display">24</span> groups' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'نستخدم ع.م.أ (24، 36) = 12 مجموعة، في كل مجموعة 2 كتاب و 3 دفاتر 📚✨', en: 'We use GCF(24, 36) = 12 groups, each with 2 books and 3 notebooks 📚✨' }
+                },
+                {
+                    q: { ar: 'يضيء مصباح أحمر كل 3 ثوانٍ ومصباح أزرق كل 5 ثوانٍ، أضاءا معاً الآن. بعد كم ثانية سيضيئان معاً مرة أخرى؟ 💡', en: 'A red light flashes every 3 seconds and a blue light every 5 seconds. They just flashed together. After how many seconds will they flash together again? 💡' },
+                    options: [
+                        { ar: '<span class="math-display">15</span> ثانية', en: '<span class="math-display">15</span> seconds' },
+                        { ar: '<span class="math-display">30</span> ثانية', en: '<span class="math-display">30</span> seconds' },
+                        { ar: '<span class="math-display">8</span> ثوانٍ', en: '<span class="math-display">8</span> seconds' },
+                        { ar: '<span class="math-display">10</span> ثوانٍ', en: '<span class="math-display">10</span> seconds' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'نستخدم م.م.أ (3، 5) = 15 ثانية، إذن سيضيئان معاً بعد 15 ثانية 💡🎉', en: 'We use LCM(3, 5) = 15 seconds, so they will flash together after 15 seconds 💡🎉' }
+                },
+                {
+                    q: { ar: 'متى نستخدم العامل المشترك الأكبر (ع.م.أ) في المسائل الكلامية؟ 🤔', en: 'When do we use the GCF in word problems? 🤔' },
+                    options: [
+                        { ar: 'عند تقسيم أشياء إلى مجموعات متساوية بأكبر عدد ممكن', en: 'When dividing things into equal groups with the greatest number possible' },
+                        { ar: 'عند معرفة متى يتكرر حدثان معاً', en: 'When finding when two events repeat together' },
+                        { ar: 'عند جمع عددين', en: 'When adding two numbers' },
+                        { ar: 'عند ضرب عددين', en: 'When multiplying two numbers' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'نستخدم ع.م.أ للتقسيم إلى مجموعات متساوية، أما م.م.أ فنستخدمه للأحداث المتكررة 🌟', en: 'We use GCF for dividing into equal groups, while LCM is for repeating events 🌟' }
+                },
+                {
+                    q: { ar: 'أحمد يسبح كل يومين، وخالد كل 3 أيام. إذا سبحا معاً اليوم، بعد كم يوماً سيسبحان معاً مرة أخرى؟ 🏊', en: 'Ahmed swims every 2 days and Khaled every 3 days. If they swam together today, after how many days will they swim together again? 🏊' },
+                    options: [
+                        { ar: '<span class="math-display">6</span> أيام', en: '<span class="math-display">6</span> days' },
+                        { ar: '<span class="math-display">12</span> يوماً', en: '<span class="math-display">12</span> days' },
+                        { ar: '<span class="math-display">5</span> أيام', en: '<span class="math-display">5</span> days' },
+                        { ar: '<span class="math-display">4</span> أيام', en: '<span class="math-display">4</span> days' }
+                    ],
+                    correct: 0,
+                    answer: { ar: 'نستخدم م.م.أ (2، 3) = 6 أيام، إذن سيسبحان معاً بعد 6 أيام 🏊🎊', en: 'We use LCM(2, 3) = 6 days, so they will swim together after 6 days 🏊🎊' }
+                }
+            ]
+        }
+    ]
+};
+
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+let examData;
+let correctAnswersMap = {};
+let currentLang = 'ar';
+let timeRemaining = 2700; // 45 minutes for 5th grade
+let timerInterval;
+
+function prepareShuffledExam() {
+    examData = JSON.parse(JSON.stringify(originalExamData));
+    correctAnswersMap = {};
+    let globalIdx = 0;
+    
+    examData.sections.forEach((section) => {
+        section.questions = shuffleArray(section.questions);
+        
+        section.questions.forEach((q) => {
+            const optionsWithCorrect = q.options.map((opt, idx) => ({
+                option: opt,
+                isCorrect: idx === q.correct
+            }));
+            
+            const shuffledOptions = shuffleArray(optionsWithCorrect);
+            q.options = shuffledOptions.map(o => o.option);
+            
+            const newCorrectIndex = shuffledOptions.findIndex(o => o.isCorrect);
+            q.correct = newCorrectIndex;
+            
+            correctAnswersMap[globalIdx] = String.fromCharCode(97 + newCorrectIndex);
+            globalIdx++;
+        });
+    });
+    
+    console.log('✅ تم خلط الأسئلة والخيارات بنجاح');
+}
+
+function reshuffleExam() {
+    prepareShuffledExam();
+    renderExam();
+    document.querySelectorAll('input[type="radio"]:checked').forEach(r => r.checked = false);
+    document.getElementById('results-panel').classList.add('hidden');
+    document.querySelectorAll('.correct, .incorrect').forEach(el => {
+        el.classList.remove('correct', 'incorrect');
+    });
+    alert(currentLang === 'ar' 
+        ? '🎲 تم تغيير الأسئلة! حظاً موفقاً! 🍀' 
+        : '🎲 Questions changed! Good luck! 🍀');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    
+    document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    
+    document.body.classList.toggle('en-mode', lang === 'en');
+    
+    document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+        const arContent = el.getAttribute('data-ar');
+        const enContent = el.getAttribute('data-en');
+        if (arContent && enContent) {
+            el.innerHTML = lang === 'ar' ? arContent : enContent;
+        }
+    });
+    
+    renderExam();
+}
+
+function renderExam() {
+    const container = document.getElementById('exam-content');
+    const labels = {
+        ar: { option: ['أ', 'ب', 'ج', 'د'], answer: '✅ الإجابة:' },
+        en: { option: ['A', 'B', 'C', 'D'], answer: '✅ Answer:' }
+    };
+    const lbl = labels[currentLang];
+    const isRTL = currentLang === 'ar';
+    
+    let html = '';
+    let globalIdx = 0;
+    
+    examData.sections.forEach((section) => {
+        html += `
+        <section class="bg-white p-6 rounded-2xl shadow-lg border-2 border-green-100">
+            <h2 class="text-xl font-bold mb-4 text-green-700">${section.title[currentLang]}</h2>
+            <ol class="space-y-4 text-sm">`;
+            
+        section.questions.forEach((q) => {
+            const borderSide = isRTL ? 'border-r-4 pr-4' : 'border-l-4 pl-4';
+            html += `
+                <li class="${borderSide} border-green-400 py-2" id="q-${globalIdx}">
+                    <strong>${globalIdx + 1}.</strong> ${q.q[currentLang]}<br>`;
+            
+            if (q.svg) {
+                html += `<div class="graph-container">${q.svg}</div>`;
+            }
+                    
+            q.options.forEach((opt, oIdx) => {
+                const radioSide = isRTL ? 'mr-4 ml-2' : 'ml-4 mr-2';
+                html += `
+                    <label class="cursor-pointer block mt-1 ${isRTL ? 'mr-4' : 'ml-4'} hover:bg-green-50 rounded-lg p-1 transition">
+                        <input type="radio" name="q${globalIdx}" value="${String.fromCharCode(97 + oIdx)}" class="${radioSide}"> 
+                        ${lbl.option[oIdx]}) ${opt[currentLang]}
+                    </label>`;
+            });
+            
+            html += `
+                    <div class="answer-box text-green-700 mt-2 font-medium hidden bg-green-50 rounded-lg p-2">
+                        ${lbl.answer} ${lbl.option[q.correct]}) ${q.options[q.correct][currentLang]} — ${q.answer[currentLang]}
+                    </div>
+                </li>`;
+            globalIdx++;
+        });
+        
+        html += `
+            </ol>
+        </section>`;
+    });
+    
+    container.innerHTML = html;
+}
+
+function startTimer() {
+    document.getElementById('timer-container').style.display = 'block';
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        const timerEl = document.getElementById('timer');
+        timerEl.textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        if (timeRemaining <= 300) timerEl.classList.add('timer-warning');
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            alert(currentLang === 'ar' ? "⏰ انتهى الوقت! سأصحح إجاباتك الآن." : "⏰ Time's up! Let me grade your answers.");
+            gradeExam();
+        }
+    }, 1000);
+}
+
+function toggleAnswers() {
+    document.querySelectorAll('.answer-box').forEach(el => el.classList.toggle('hidden'));
+}
+
+function gradeExam() {
+    let correctCount = 0;
+    let sec1 = 0, sec2 = 0, sec3 = 0, sec4 = 0, sec5 = 0;
+    
+    for (let i = 0; i < 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const li = document.getElementById(`q-${i}`);
+        const correctAnswer = correctAnswersMap[i];
+        
+        if (li) {
+            const isCorrect = selected && selected.value === correctAnswer;
+            
+            if (isCorrect) {
+                correctCount++;
+                li.classList.add('correct');
+                li.classList.remove('incorrect');
+                
+                if (i < 4) sec1++;
+                else if (i < 8) sec2++;
+                else if (i < 12) sec3++;
+                else if (i < 16) sec4++;
+                else sec5++;
+            } else {
+                li.classList.add('incorrect');
+                li.classList.remove('correct');
+            }
+        }
+    }
+
+    const score = (correctCount / 20) * 100;
+    const successRate = Math.round(score);
+    
+    document.getElementById('res-total').textContent = `${Math.round(score)} / 100`;
+    document.getElementById('res-name').textContent = document.getElementById('studentName').value || (currentLang === 'ar' ? 'بطل' : 'Champion');
+    document.getElementById('res-date').textContent = new Date().toLocaleDateString(currentLang === 'ar' ? 'ar-AE' : 'en-US');
+    
+    document.getElementById('sec1-score').textContent = `${sec1}/4`;
+    document.getElementById('sec2-score').textContent = `${sec2}/4`;
+    document.getElementById('sec3-score').textContent = `${sec3}/4`;
+    document.getElementById('sec4-score').textContent = `${sec4}/4`;
+    document.getElementById('sec5-score').textContent = `${sec5}/4`;
+    
+    const badge = document.getElementById('success-badge');
+    const percent = document.getElementById('success-percent');
+    percent.textContent = `${successRate}%`;
+    
+    if (currentLang === 'ar') {
+        if (successRate >= 90) { badge.textContent = '🌟 ممتاز جداً! 🌟'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = '👏 ممتاز! 👏'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = '👍 جيد'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = '💪 حاول مرة أخرى'; badge.className = 'success-badge grade-fail'; }
+    } else {
+        if (successRate >= 90) { badge.textContent = '🌟 Outstanding! 🌟'; badge.className = 'success-badge grade-excellent'; }
+        else if (successRate >= 75) { badge.textContent = '👏 Excellent! 👏'; badge.className = 'success-badge grade-good'; }
+        else if (successRate >= 50) { badge.textContent = '👍 Good'; badge.className = 'success-badge grade-pass'; }
+        else { badge.textContent = '💪 Try Again'; badge.className = 'success-badge grade-fail'; }
+    }
+    
+    document.getElementById('results-panel').classList.remove('hidden');
+    document.getElementById('results-panel').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('sendEmailBtn').classList.remove('hidden');
+}
+
+function sendResultsToEmail() {
+    const btn = document.getElementById('sendEmailBtn');
+    const status = document.getElementById('emailStatus');
+    btn.disabled = true;
+    btn.textContent = currentLang === 'ar' ? '⏳ جاري الإرسال...' : '📤 Sending...';
+
+    const name = document.getElementById('studentName').value || 'N/A';
+    const studentClass = document.getElementById('studentClass').value || 'N/A';
+    const date = document.querySelector('input[type="text"]').value || new Date().toLocaleDateString();
+    const score = document.getElementById('res-total').textContent;
+    const successRate = document.getElementById('success-percent').textContent;
+    const badge = document.getElementById('success-badge').textContent;
+
+    const sectionNames = {
+        ar: ['المضاعفات والعوامل', 'الأعداد الأولية والتحليل', 'العامل المشترك الأكبر', 'المضاعف المشترك الأصغر', 'التطبيقات والمسائل'],
+        en: ['Multiples & Factors', 'Prime Numbers & Factorization', 'Greatest Common Factor', 'Least Common Multiple', 'Applications & Problems']
+    };
+    const currentSectionNames = sectionNames[currentLang];
+
+    let answersHTML = `
+        <div style="font-family: 'Segoe UI', Tahoma, Arial, sans-serif; direction: ${currentLang === 'ar' ? 'rtl' : 'ltr'};">
+            <div style="background: linear-gradient(135deg, #16a34a, #059669); color: white; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
+                <h2 style="margin: 0; font-size: 22px;">🌟 ${currentLang === 'ar' ? 'نتيجة امتحان المضاعفات والعوامل' : 'LCM & GCF Exam Result'}</h2>
+                <p style="margin: 5px 0 0 0; opacity: 0.9;">${currentLang === 'ar' ? 'الصف الخامس الابتدائي' : 'Grade 5'}</p>
+                <p style="margin: 5px 0 0 0; font-size: 12px; opacity: 0.8;">🎲 ${currentLang === 'ar' ? 'أسئلة عشوائية' : 'Random Questions'}</p>
+            </div>
+            
+            <div style="background: #f0fdf4; padding: 15px; border: 1px solid #bbf7d0;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px; font-weight: bold; color: #166534;">${currentLang === 'ar' ? '😊 الاسم:' : '😊 Name:'}</td>
+                        <td style="padding: 8px;">${name}</td>
+                        <td style="padding: 8px; font-weight: bold; color: #166534;">${currentLang === 'ar' ? '🏫 الشعبة:' : '🏫 Class:'}</td>
+                        <td style="padding: 8px;">${studentClass}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; font-weight: bold; color: #166534;">${currentLang === 'ar' ? '📅 التاريخ:' : '📅 Date:'}</td>
+                        <td style="padding: 8px;">${date}</td>
+                        <td style="padding: 8px; font-weight: bold; color: #166534;">${currentLang === 'ar' ? '🏆 التقدير:' : '🏆 Grade:'}</td>
+                        <td style="padding: 8px;">${badge}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="background: white; padding: 20px; text-align: center; border-bottom: 2px solid #e5e7eb;">
+                <div style="display: inline-block; margin: 0 15px;">
+                    <div style="font-size: 32px; font-weight: bold; color: #16a34a;">${score}</div>
+                    <div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'الدرجة الكلية' : 'Total Score'}</div>
+                </div>
+                <div style="display: inline-block; margin: 0 15px;">
+                    <div style="font-size: 32px; font-weight: bold; color: #059669;">${successRate}%</div>
+                    <div style="color: #6b7280; font-size: 13px;">${currentLang === 'ar' ? 'نسبة النجاح' : 'Success Rate'}</div>
+                </div>
+            </div>
+
+            <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db;">
+                📝 ${currentLang === 'ar' ? 'تفاصيل الإجابات' : 'Answer Details'}
+            </h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead>
+                    <tr style="background: #16a34a; color: white;">
+                        <th style="padding: 10px; border: 1px solid #15803d; width: 8%;">#</th>
+                        <th style="padding: 10px; border: 1px solid #15803d; width: 32%;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                        <th style="padding: 10px; border: 1px solid #15803d; width: 15%;">${currentLang === 'ar' ? 'الإجابة' : 'Answer'}</th>
+                        <th style="padding: 10px; border: 1px solid #15803d; width: 15%;">${currentLang === 'ar' ? 'الصحيحة' : 'Correct'}</th>
+                        <th style="padding: 10px; border: 1px solid #15803d; width: 15%;">${currentLang === 'ar' ? 'النتيجة' : 'Status'}</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    let sectionScores = [0, 0, 0, 0, 0];
+    let sectionTotals = [4, 4, 4, 4, 4];
+
+    for (let i = 0; i < 20; i++) {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const selectedValue = selected ? selected.value : '-';
+        const correctValue = correctAnswersMap[i];
+        const isCorrect = selectedValue === correctValue;
+        
+        const sectionIndex = Math.floor(i / 4);
+        if (isCorrect) sectionScores[sectionIndex]++;
+
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        const statusBg = isCorrect ? '#dcfce7' : '#fee2e2';
+        const statusColor = isCorrect ? '#166534' : '#991b1b';
+        const statusIcon = isCorrect ? '✅' : '❌';
+        const statusText = isCorrect 
+            ? (currentLang === 'ar' ? 'صحيح' : 'Correct') 
+            : (currentLang === 'ar' ? 'خطأ' : 'Wrong');
+
+        answersHTML += `
+            <tr style="background: ${rowBg};">
+                <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${i + 1}</td>
+                <td style="padding: 8px; border: 1px solid #e5e7eb;">${currentSectionNames[sectionIndex]}</td>
+                <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${selectedValue.toUpperCase()}</td>
+                <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #059669;">${correctValue.toUpperCase()}</td>
+                <td style="padding: 8px; border: 1px solid #e5e7eb; text-align: center; background: ${statusBg}; color: ${statusColor}; font-weight: bold;">
+                    ${statusIcon} ${statusText}
+                </td>
+            </tr>
+        `;
+    }
+
+    answersHTML += `
+                </tbody>
+            </table>
+
+            <h3 style="background: #f3f4f6; padding: 12px; margin: 0; color: #1f2937; border-bottom: 2px solid #d1d5db; border-top: 3px solid #16a34a;">
+                📊 ${currentLang === 'ar' ? 'تفصيل الأداء' : 'Performance Breakdown'}
+            </h3>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <thead>
+                    <tr style="background: #059669; color: white;">
+                        <th style="padding: 10px; border: 1px solid #047857;">${currentLang === 'ar' ? 'القسم' : 'Section'}</th>
+                        <th style="padding: 10px; border: 1px solid #047857; width: 20%;">${currentLang === 'ar' ? 'النتيجة' : 'Score'}</th>
+                        <th style="padding: 10px; border: 1px solid #047857; width: 20%;">${currentLang === 'ar' ? 'النسبة' : 'Percentage'}</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+
+    for (let i = 0; i < 5; i++) {
+        const percentage = Math.round((sectionScores[i] / sectionTotals[i]) * 100);
+        const barColor = percentage >= 75 ? '#10b981' : percentage >= 50 ? '#f59e0b' : '#ef4444';
+        const rowBg = i % 2 === 0 ? '#f9fafb' : '#ffffff';
+        
+        answersHTML += `
+            <tr style="background: ${rowBg};">
+                <td style="padding: 10px; border: 1px solid #e5e7eb; font-weight: 600;">${currentSectionNames[i]}</td>
+                <td style="padding: 10px; border: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #16a34a;">
+                    ${sectionScores[i]} / ${sectionTotals[i]}
+                </td>
+                <td style="padding: 10px; border: 1px solid #e5e7eb;">
+                    <div style="background: #e5e7eb; border-radius: 10px; overflow: hidden; height: 20px; position: relative;">
+                        <div style="background: ${barColor}; width: ${percentage}%; height: 100%;"></div>
+                        <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 11px; font-weight: bold; color: #1f2937;">
+                            ${percentage}%
+                        </span>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+
+    answersHTML += `
+                </tbody>
+            </table>
+
+            <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 15px; border-radius: 0 0 10px 10px; border-top: 2px solid #f59e0b;">
+                <p style="margin: 0; color: #78350f; text-align: center; font-size: 13px;">
+                    🌟 <strong>${currentLang === 'ar' ? 'أحسنت يا بطل! استمر في التفوق!' : 'Great job, champion! Keep up the great work!'}</strong> 🌟
+                </p>
+                <p style="margin: 5px 0 0 0; color: #78350f; text-align: center; font-size: 12px;">
+                    ${currentLang === 'ar' 
+                        ? 'تم إرسال هذا التقرير تلقائياً | Mr. Mohammed Hesham' 
+                        : 'This report was automatically sent | Mr. Mohammed Hesham'}
+                </p>
+            </div>
+        </div>
+    `;
+
+    const templateParams = {
+        to_email: TARGET_EMAIL,
+        student_name: name,
+        student_class: studentClass,
+        exam_date: date,
+        total_score: score,
+        success_rate: successRate,
+        grade: badge,
+        answers_table: answersHTML
+    };
+
+    emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams)
+        .then(() => {
+            status.textContent = currentLang === 'ar' 
+                ? '✅ تم إرسال نتيجتك للمعلم!' 
+                : '✅ Your result was sent to the teacher!';
+            status.style.color = '#059669';
+            btn.textContent = currentLang === 'ar' ? '✓ تم الإرسال' : '✓ Sent';
+        })
+        .catch(err => {
+            status.textContent = currentLang === 'ar' 
+                ? '❌ حدث خطأ، حاول مرة أخرى' 
+                : '❌ Something went wrong, try again';
+            status.style.color = '#dc2626';
+            btn.disabled = false;
+            btn.textContent = currentLang === 'ar' ? '📧 حاول مرة أخرى' : '📧 Try Again';
+            console.error('EmailJS Error:', err);
+        });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    prepareShuffledExam();
+    renderExam();
+    startTimer();
+    console.log('🎲 تم خلط الأسئلة والخيارات عشوائياً!');
+});
+</script>
+</body>
+</html>
